@@ -1,6 +1,9 @@
 name: build-win-lora
 
 on:
+  push:
+    branches:
+      - feat/lora-runtime
   workflow_dispatch:
 
 permissions:
