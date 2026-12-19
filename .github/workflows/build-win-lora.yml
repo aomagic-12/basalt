@@ -24,10 +24,18 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: ./.github/actions/toolchain
+      - name: CUDA toolkit (Windows)
+        uses: Jimver/cuda-toolkit@b8bf9c6c28f8a92fbb04dcfcaee872e60c57462d
         with:
-          cuda-version: ${{ env.CUDA_VERSION }}
-          cache-key: windows-2022
+          cuda: ${{ env.CUDA_VERSION }}
+          method: network
+          sub-packages: '["nvcc", "cudart", "crt", "nvvm", "cublas_dev", "nvrtc_dev"]'
+          use-github-cache: true
+
+      - name: MSVC environment
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756
+        with:
+          arch: x64
 
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
@@ -40,9 +48,6 @@ jobs:
           -DBUILD_TESTING=OFF
           -DBASALT_MODELS=qwen4exp
           -DCMAKE_CUDA_ARCHITECTURES=120
-          -DCMAKE_C_COMPILER_LAUNCHER=ccache
-          -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
-          -DCMAKE_CUDA_COMPILER_LAUNCHER=ccache
 
       - name: Build
         run: cmake --build build -j "$(nproc)"
